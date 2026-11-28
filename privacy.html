@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/css/advisory.css?v=44">
+  <link rel="stylesheet" href="/css/advisory.css?v=47">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/playfair-display-latin-wght-normal.woff2">
 </head>
 <body class="advisory-home advisory-secondary">
@@ -50,9 +50,11 @@
       <li><a href="/en#experts">Team</a></li>
       <li><a href="/blog">Blog</a></li>
       <li><a href="/en#contact">Contact</a></li>
+      <li class="nav-menu-account"><a href="/cabinet">Client area</a></li>
       <li class="nav-menu-cta"><a href="/en#contact" class="btn btn-green">Discuss a Project</a></li>
     </ul>
     <div class="nav-right">
+      <a href="/cabinet" class="nav-account" title="Client area"><span>Client area</span></a>
       <div class="lang-switch">
         <a href="/privacy-ua" class="lang-btn" hreflang="uk" lang="uk" aria-label="UA, українська версія">UA</a>
         <a href="/privacy" class="lang-btn active" hreflang="en" lang="en" aria-current="page" aria-label="EN, English version">EN</a>
@@ -78,7 +80,7 @@
   <div class="container">
     <div class="legal-body">
 
-      <p><strong>Last updated:</strong> September 22, 2026</p>
+      <p><strong>Last updated:</strong> November 28, 2026</p>
 
       <p>Financial Transformation Hub ("FTH", "we", "us", or "our") is committed to protecting the privacy and security of your personal data. This Privacy Policy explains how we collect, use, store, and protect information when you visit our website or use our services.</p>
 
@@ -95,6 +97,8 @@
         <li><strong>Phone number</strong> - to contact you if you provide it</li>
         <li><strong>Message content</strong> - the details of your inquiry or request</li>
       </ul>
+
+      <p>If you use the client area, we also process the data described in <a href="#client-area">section 5</a>.</p>
 
       <p>We do not collect data automatically through tracking technologies, analytics tools, or advertising networks.</p>
 
@@ -135,7 +139,29 @@
 
       <p>We retain your personal data only for as long as necessary to fulfill the purposes for which it was collected, or as required by law. Contact form submissions are retained for up to 24 months unless a longer retention period is required for an ongoing engagement.</p>
 
-      <h2>5. Third-Party Sharing</h2>
+      <h2 id="client-area">5. Client Area and IFRS Tool</h2>
+
+      <p>The IFRS Tool can be used without registration: the trial balance is processed in your browser and is not sent anywhere unless you choose to send an encrypted package to FTH.</p>
+
+      <p>If you create a client area account, we process:</p>
+
+      <ul>
+        <li><strong>Account data</strong> - e-mail address, name, language, company name and registration code (if provided), role in the company, invitations</li>
+        <li><strong>Project data</strong> - title, period, status, activity history and encrypted files (drafts, packages for FTH, results)</li>
+        <li><strong>Security data</strong> - sign-in times, failed sign-in attempts, a log of actions on access keys (no IP addresses and no file contents)</li>
+      </ul>
+
+      <p><strong>Password.</strong> Your password is never sent to our server: your browser derives a separate key from it, and the server stores only a cryptographic hash of that key (argon2id). FTH staff do not know and cannot obtain your password.</p>
+
+      <p><strong>Encryption.</strong> Drafts are encrypted in your browser with your company's key, and the server stores only the encrypted content. Packages for FTH are encrypted with the FTH public key, so only FTH specialists can open them to provide the services. The FTH private key is not stored on the web server.</p>
+
+      <p><strong>Backup of the company key.</strong> So that you do not lose saved projects after a password reset, a copy of your company's key is stored on the server, encrypted with the FTH public key. FTH uses it only when you request access recovery, and only after verifying your identity. The check includes a confirmation outside the website, a match of the key fingerprint shown in your client area, and a waiting period of at least 24 hours. You and the company owners are notified by e-mail of the request and of the recovery, and every step is recorded in a log that cannot be altered. Technically this copy allows FTH to decrypt your company's drafts, so FTH undertakes not to use it for any other purpose.</p>
+
+      <p><strong>Service e-mails.</strong> E-mails for address confirmation, password resets, invitations and results notifications are sent through Brevo (Sendinblue SAS, France), which receives only the recipient address and the message. See the <a href="https://www.brevo.com/legal/privacypolicy/">Brevo Privacy Policy</a>.</p>
+
+      <p><strong>Retention.</strong> Client area data is kept while the account exists or the engagement continues. It is then deleted on request, except data we must keep by law. The security log is kept to protect your data and to investigate incidents.</p>
+
+      <h2>6. Third-Party Sharing</h2>
 
       <p>Our contact form sends the information you enter to Formspree, Inc., which processes submissions and delivers notifications to FTH. Formspree states that processing may take place in the United States and other countries where it operates, and may include technical data such as IP addresses for security and service operation. Please review <a href="https://formspree.io/legal/privacy-policy/">Formspree's Privacy Policy</a>. Do not submit sensitive financial documents through this form.</p>
 
@@ -149,7 +175,7 @@
 
       <p>We do not transfer personal data to countries outside the European Economic Area (EEA) or Ukraine without ensuring adequate data protection safeguards.</p>
 
-      <h2>6. Cookies</h2>
+      <h2>7. Cookies</h2>
 
       <p>Our website uses only essential cookies that are strictly necessary for the website to function correctly. We do not use:</p>
 
@@ -162,7 +188,7 @@
 
       <p>Cookies and technical identifiers may constitute personal data, including when used for security or essential functionality.</p>
 
-      <h2>7. Your Rights</h2>
+      <h2>8. Your Rights</h2>
 
       <p>Under the GDPR and applicable data protection laws, you have the following rights regarding your personal data:</p>
 
@@ -179,11 +205,11 @@
       <p>To exercise any of these rights, please contact us using the details provided below.</p>
       <p>Where applicable, you also have the right to lodge a complaint with the competent data protection supervisory authority.</p>
 
-      <h2>8. Changes to This Policy</h2>
+      <h2>9. Changes to This Policy</h2>
 
       <p>We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. Any significant changes will be posted on this page with an updated revision date. We encourage you to review this policy periodically.</p>
 
-      <h2>9. Contact Us</h2>
+      <h2>10. Contact Us</h2>
 
       <p>If you have any questions about this Privacy Policy, your personal data, or wish to exercise your rights, please contact us:</p>
 
