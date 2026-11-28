@@ -366,11 +366,13 @@
 
   /* ---------- 6. secure hand-over ---------- */
   if (KEYS) $('fthpKeyId').textContent = KEYS.keyId;
-  $('fthpSeal').addEventListener('click', function () {
+  /* The package: checked form + payload sealed to the FTH key. Used by the button below and by the
+     client area (js/fth/tool-link.js), which uploads it instead of downloading it. */
+  function sealPackage() {
     var company = $('fthpSendCompany').value.trim(), contact = $('fthpSendContact').value.trim();
-    if (!KEYS || !V) { say('fthpSendStatus', T.noKeys, 'error'); return; }
-    if (!company || !contact) { say('fthpSendStatus', T.needName, 'error'); (company ? $('fthpSendContact') : $('fthpSendCompany')).focus(); return; }
-    if (!$('fthpConsent').checked) { say('fthpSendStatus', T.needConsent, 'error'); $('fthpConsent').focus(); return; }
+    if (!KEYS || !V) { say('fthpSendStatus', T.noKeys, 'error'); return null; }
+    if (!company || !contact) { say('fthpSendStatus', T.needName, 'error'); (company ? $('fthpSendContact') : $('fthpSendCompany')).focus(); return null; }
+    if (!$('fthpConsent').checked) { say('fthpSendStatus', T.needConsent, 'error'); $('fthpConsent').focus(); return null; }
     say('fthpSendStatus', T.sealing, '');
     var r = state.res, createdAt = new Date().toISOString();
     var payload = {
@@ -380,8 +382,14 @@
       overrides: state.overrides, answers: state.answers,
       summary: { balanced: r.balanced, revenue: C.round2(r.revenue), profit: C.round2(r.profit), assets: r.assets.map(C.round2), unknown: r.unknownCount, checks: r.checks.map(function (c) { return [c.id, c.level]; }) }
     };
-    V.sealForFTH(payload, KEYS, 'client-package', { createdAt: createdAt }).then(function (env) {
-      download('FTH-' + slug(company) + '-' + createdAt.slice(0, 10) + '.fthpkg', JSON.stringify(env), 'application/json');
+    return V.sealForFTH(payload, KEYS, 'client-package', { createdAt: createdAt }).then(function (env) {
+      return { envelope: env, filename: 'FTH-' + slug(company) + '-' + createdAt.slice(0, 10) + '.fthpkg' };
+    });
+  }
+  $('fthpSeal').addEventListener('click', function () {
+    var p = sealPackage();
+    if (p) p.then(function (out) {
+      download(out.filename, JSON.stringify(out.envelope), 'application/json');
       say('fthpSendStatus', T.sent(KEYS.keyId), 'ok');
     }).catch(function (e) { say('fthpSendStatus', String(e && e.message || e), 'error'); });
   });
@@ -418,4 +426,28 @@
   });
 
   unlock(false);
+
+  /* Hooks for the client area (js/fth/tool-link.js, loaded only when the page is opened from a project).
+     This file still makes no network call: tool-link.js does the upload. */
+  window.FTHTool = {
+    lang: LANG,
+    snapshot: function () {
+      return state.tb ? { v: 1, tb: state.tb, source: state.source, overrides: state.overrides, answers: state.answers } : null;
+    },
+    restore: function (snap, message) {
+      if (!snap || !snap.tb) return;
+      load(snap.tb, snap.source || { name: '', size: 0, sha256: '' }, message);
+      state.overrides = snap.overrides || {};
+      state.answers = {};
+      document.querySelectorAll('.fthp-q input[type=radio]').forEach(function (r) { r.checked = false; });
+      Object.keys(snap.answers || {}).forEach(function (k) {
+        var r = document.querySelector('.fthp-q input[name="q_' + k + '"][value="' + snap.answers[k] + '"]');
+        if (r) { r.checked = true; state.answers[k] = snap.answers[k]; }
+      });
+      run();
+    },
+    sealPackage: sealPackage,
+    say: function (msg, kind) { say('fthpSendStatus', msg, kind); }
+  };
+  document.dispatchEvent(new Event('fthtool:ready'));
 })();
