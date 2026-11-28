@@ -236,9 +236,11 @@
     if (!S.dirty) lock(); else $('fthwIdle').hidden = false;
   }, 30000);
 
-  function show(id) { ['fthwLock', 'fthwStart', 'fthwApp'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function emit(name, detail) { document.dispatchEvent(new CustomEvent('fthw:' + name, { detail: detail })); }
+  function show(id) { ['fthwLock', 'fthwStart', 'fthwApp'].forEach(function (x) { $(x).hidden = x !== id; }); emit('view', { view: id, engagement: S.eng }); }
   function lock() {
     S.keys = null; S.eng = null; S.res = null; S.dirty = false;
+    emit('locked');
     $('fthwKeyFile').value = ''; $('fthwPass').value = '';
     $('fthwIdle').hidden = true; $('fthwLockBtn').hidden = true;
     $('fthwKeyBadge').textContent = '';
@@ -259,6 +261,7 @@
       say('fthwStartStatus', T.unlocked(keys.keyId) + (site && site.keyId !== keys.keyId ? ' ' + T.wrongKey : ''), site && site.keyId !== keys.keyId ? 'error' : 'ok');
       $('fthwKeyBadge').textContent = keys.keyId; $('fthwLockBtn').hidden = false;
       show('fthwStart');
+      emit('unlocked', { keyId: keys.keyId });
       $('fthwUser').focus();
     }).catch(function (e) { say('fthwLockStatus', T.unlockFail[e.message] || T.unlockFail.notKeyFile, 'error'); });
   });
@@ -303,22 +306,31 @@
     updateDirty();
     show('fthwApp'); recompute(); render();
   }
+  /* portal: {projectId, title, company} when the file comes from the client area (js/fth/workspace-link.js) */
+  function openPackage(env, name, portal) {
+    return V.openForFTH(env, S.keys, 'client-package').then(function (p) {
+      var eng = newEngagement(p.tb, p.source, p.client, p.answers, p.overrides);
+      eng.received = { createdAt: p.createdAt, lang: p.lang, tool: p.tool, summary: p.summary };
+      if (portal) eng.portal = portal;
+      start(eng, T.opened + ' .fthpkg ' + name);
+    });
+  }
+  function openWorking(env, name, portal) {
+    return V.openForFTH(env, S.keys, 'working-file').then(function (eng) {
+      if (!eng || eng.v !== 1) throw new Error('wrongKind');
+      if (portal) eng.portal = portal;
+      start(eng, T.opened + ' .fthwork ' + name);
+    });
+  }
   $('fthwOpenPkg').addEventListener('change', function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!needUser()) return;
-    readJsonFile(f).then(function (env) { return V.openForFTH(env, S.keys, 'client-package'); }).then(function (p) {
-      var eng = newEngagement(p.tb, p.source, p.client, p.answers, p.overrides);
-      eng.received = { createdAt: p.createdAt, lang: p.lang, tool: p.tool, summary: p.summary };
-      start(eng, T.opened + ' .fthpkg ' + (f.name || ''));
-    }).catch(function (e) { say('fthwStartStatus', T.open[e.message] || T.open.tampered, 'error'); });
+    readJsonFile(f).then(function (env) { openPackage(env, f.name || '', null); }).catch(function (e) { say('fthwStartStatus', T.open[e.message] || T.open.tampered, 'error'); });
   });
   $('fthwOpenWork').addEventListener('change', function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!needUser()) return;
-    readJsonFile(f).then(function (env) { return V.openForFTH(env, S.keys, 'working-file'); }).then(function (eng) {
-      if (!eng || eng.v !== 1) throw new Error('wrongKind');
-      start(eng, T.opened + ' .fthwork ' + (f.name || ''));
-    }).catch(function (e) { say('fthwStartStatus', T.open[e.message] || T.open.tampered, 'error'); });
+    readJsonFile(f).then(function (env) { return openWorking(env, f.name || '', null); }).catch(function (e) { say('fthwStartStatus', T.open[e.message] || T.open.tampered, 'error'); });
   });
   $('fthwOpenTb').addEventListener('change', function () {
     var f = this.files && this.files[0]; this.value = '';
@@ -338,12 +350,18 @@
   });
 
   /* ---------- save / close ---------- */
+  function sealWorking(how) {
+    var e = S.eng;
+    e.updatedAt = now();
+    e.audit.push({ at: now(), user: S.user, action: 'save', detail: how || '' });
+    return V.sealForFTH(e, S.keys.publicKeys, 'working-file', { createdAt: e.updatedAt }).then(function (env) {
+      return { envelope: env, name: 'FTH-' + slug(e.client.company) + '-' + e.updatedAt.slice(0, 16).replace(/[:T]/g, '') + '.fthwork' };
+    });
+  }
+  function markSaved(msg) { S.dirty = false; updateDirty(); $('fthwIdle').hidden = true; say('fthwAppStatus', msg, 'ok'); if (S.tab === 'audit') render(); }
   $('fthwSave').addEventListener('click', function () {
     var e = S.eng; if (!e) return;
-    e.updatedAt = now();
-    e.audit.push({ at: now(), user: S.user, action: 'save', detail: '' });
-    V.sealForFTH(e, S.keys.publicKeys, 'working-file', { createdAt: e.updatedAt }).then(function (env) {
-      var name = 'FTH-' + slug(e.client.company) + '-' + e.updatedAt.slice(0, 16).replace(/[:T]/g, '') + '.fthwork';
+    sealWorking().then(function (out) { var env = out.envelope, name = out.name;
       download(name, JSON.stringify(env), 'application/json');
       S.dirty = false; updateDirty(); $('fthwIdle').hidden = true;
       say('fthwAppStatus', T.saved(name), 'ok');
@@ -801,7 +819,9 @@
       V.sealRelease(payload, S.keys, pass.value).then(function (env) {
         var txt = JSON.stringify(env);
         return V.sha256(txt).then(function (sha) {
-          download('FTH-results-' + slug(payload.engagement.company) + '-' + at.slice(0, 10) + '.fthres', txt, 'application/json');
+          var relName = 'FTH-results-' + slug(payload.engagement.company) + '-' + at.slice(0, 10) + '.fthres';
+          download(relName, txt, 'application/json');
+          emit('released', { envelope: env, filename: relName, preliminary: prelim, sha256: sha, portal: e.portal || null });
           e.releases.push({ at: at, by: S.user, sha256: sha, status: payload.status, split: payload.split });
           if (!prelim) e.review.status = 'released';
           log('release', (prelim ? 'preliminary ' : '') + 'sha256 ' + sha.slice(0, 16));
@@ -839,4 +859,17 @@
   }
 
   show('fthwLock');
+  /* Hooks for js/fth/workspace-link.js (the client-area connection). This file still makes no network call. */
+  window.FTHWorkspace = {
+    lang: LANG,
+    keys: function () { return S.keys; },
+    engagement: function () { return S.eng; },
+    setUser: function (name) { if (!$('fthwUser').value) $('fthwUser').value = name; },
+    needUser: needUser,
+    openPackage: openPackage, openWorking: openWorking,
+    sealWorking: sealWorking, markSaved: markSaved,
+    log: function (action, detail) { if (S.eng) { log(action, detail); if (S.tab === 'audit') render(); } },
+    say: function (msg, kind) { say(S.eng ? 'fthwAppStatus' : 'fthwStartStatus', msg, kind); },
+    openError: function (e) { return T.open[e && e.message] || T.open.tampered; }
+  };
 })();

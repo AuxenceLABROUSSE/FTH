@@ -66,10 +66,9 @@ tax base, deferred tax computed once by the IAS 12 calculator). The Excel script
   (no notes, no cash flow statement, not audited).
 
 ## Roadmap to a full IFRS transformation platform
-1. **Server tier** (needs sudo on the VPS or a managed host): accounts with roles
-   (client / preparer / reviewer / partner), MFA, per-engagement storage of the same encrypted
-   envelopes (server stores ciphertext only), notifications. The JSON schemas here (`client-package`,
-   `working-file` v1, `release`) are the API payloads: no rework of the core.
+1. ~~**Server tier**~~ done (28/11/2026): client area `/cabinet(-ua)` + API `/api/` (`/home/vadim/fth-portal`): accounts,
+   companies with roles (owner / editor / viewer), invitations, projects, staff (specialist / admin), ciphertext-only storage of
+   the same envelopes, Brevo e-mails, end-to-end encrypted drafts with recovery through FTH. Next: MFA for staff accounts.
 2. ~~Cash flow statement~~ done (15/11/2026): indirect, derived from the IFRS balance sheet so it reconciles to cash by construction
    (`cashFlow` in core.js, workspace tab "Cash flows", check `cashflow`). Not in the client release yet. Next: direct-method analytics
    from the cash accounts (ОСВ по рахунку 31) to replace the indirect classification of interest, tax and non-cash items.
