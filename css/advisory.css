@@ -866,3 +866,28 @@ html { scroll-padding-top: 6.5rem; }
 @media (max-width: 768px) { .fthw .fthw-card .fthw-lines thead th { white-space: normal; } }
 /* WebKit : une liste déroulante aux options longues élargit la carte au-delà de l'écran (44 px à 375 px), même à largeur 100 % ; la carte borne ce débordement sans couper les contours de focus, qui restent dans sa marge intérieure */
 .fthw .fthw-card, .fthw .fthw-editor { overflow-x: clip; }
+
+/* Client area link in the navbar (28/11/2026): every page with the shared nav, before the language switch */
+.advisory-home .nav-account { display: inline-flex; align-items: center; min-height: 40px; padding: .5rem .85rem; border: 1px solid #dce0d5; border-radius: 6px; color: #245438; font-size: .875rem; font-weight: 600; white-space: nowrap; text-decoration: none; background: #fff; transition-property: border-color, color; }
+.advisory-home .nav-account:hover, .advisory-home .nav-account[aria-current="page"] { border-color: #245438; color: #163b29; }
+.advisory-home .nav-account:focus-visible { outline: 3px solid #487941; outline-offset: 4px; }
+/* the mobile menu holds the link too; the bar keeps it down to 380px, below that only the menu (the burger must stay on screen) */
+.advisory-home .nav-menu-account { display: none; }
+@media (max-width: 380px) {
+  .advisory-home .nav-right .nav-account { display: none; }
+  .advisory-home .nav-menu-account { display: block; }
+}
+/* full menu in the bar (1024px+): no room for a word, the link becomes a 40px person icon (name kept for screen readers and as title) */
+@media (min-width: 1024px) {
+  .advisory-home .nav-account { width: 40px; padding: 0; justify-content: center; }
+  .advisory-home .nav-account span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .advisory-home .nav-account::before { content: ''; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+/* 1151px+ (call button back in the bar): slightly tighter gaps make room for the 40px client-area icon */
+@media (min-width: 1151px) {
+  .advisory-home .nav-menu { gap: .5rem; }
+  .advisory-home .nav-right { gap: .45rem; }
+}
+@media (min-width: 1151px) and (max-width: 1179px) { .advisory-home .navbar .container { gap: .5rem; padding-left: 1rem; padding-right: 1rem; } .advisory-home .nav-cta { padding: .8rem .9rem; } }

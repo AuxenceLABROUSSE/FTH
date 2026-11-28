@@ -66,7 +66,7 @@ Editorial consulting-firm look: paper background, forest green, serif headings, 
 ### Cache busting
 - CSS/JS are cached 1 year (`immutable`): every page references them with `?v=N`.
 - After ANY change to `advisory.css` or `main.js`, bump the version in ALL HTML files (59 on 19/11/2026: `*.html blog/*.html`) (e.g. `sed -i 's/advisory\.css?v=18/advisory.css?v=19/'` on `*.html blog/*.html`).
-- Current: `style.min.css?v=2`, `advisory.css?v=44`, `main.js?v=20`, `hero-calc.js?v=7`, `hero-fond.js?v=4` (homepages only); platform scripts `js/fth/core.js?v=3`, `js/fth/vault.js?v=1`, `js/ifrs-tool.js?v=8`, `js/workspace.js?v=4`, `data/*.js?v=1` (only the tool/workspace pages load them).
+- Current: `style.min.css?v=2`, `advisory.css?v=47`, `main.js?v=20`, `hero-calc.js?v=7`, `hero-fond.js?v=4` (homepages only); platform scripts `js/fth/core.js?v=3`, `js/fth/vault.js?v=1`, `js/ifrs-tool.js?v=8`, `js/workspace.js?v=4`, `data/*.js?v=1` (only the tool/workspace pages load them).
 - No scroll-reveal classes any more (`reveal*`, `stagger-children`): content is visible at once. If a page uses a new class of the legacy layer, check it is still in `style.min.css` (it was purged against the pages of 23/09).
 - Images, fonts and videos (`.mp4`, `.webm`, since 19/11/2026) are cached 30 days and not versioned: give a new file name when replacing one.
 
@@ -96,6 +96,8 @@ The secondary pages (41 on 15/11/2026) reuse the homepage `<nav>` and `<footer>`
 - Crypto in the browser: `js/fth/account.js` (password -> PBKDF2 600k -> authKey sent to the server + encKey kept in the browser; user ECDH key; per-company key that encrypts drafts; escrow of the company key sealed to the FTH key) and `js/fth/portal.js` (API calls; the user's private key kept as a NON-extractable CryptoKey in IndexedDB until sign-out).
 - The tool stays anonymous and request-free: `js/fth/tool-link.js` only acts with `?project=<id>` (opened from a project: restore/save the encrypted draft, send the package through the client area). `js/ifrs-tool.js` and `js/workspace.js` still contain no network code: they expose `window.FTHTool` / `window.FTHWorkspace` hooks.
 - Workspace: `js/fth/workspace-link.js` adds "Connect the client area" after the key file is unlocked (no request before the click): staff sign-in, projects, assignment (admin), status, open package / working file, save to project, hand the release to the client, access recovery requests (admin: identity check + fingerprint + 24 h, then re-wrap with the FTH key in the browser). Locking the workspace signs the staff session out.
+- Navbar (since 28/11/2026, 59 pages): `<a class="nav-account">` "Кабінет" → `/cabinet-ua` / "Client area" → `/cabinet` at the start of `.nav-right` (a 40px person icon from 1024px, the word on tablets/phones, hidden in the bar under 381px where `<li class="nav-menu-account">` before `.nav-menu-cta` takes over). Keep it when the nav changes; `tools/test-menu.mjs` checks the bar.
+- Legal: `privacy(-ua)` section 5 `#client-area` (data, password never sent, encryption, FTH backup of the company key and the recovery procedure, Brevo) and `terms(-ua)` section 7 `#client-area`. Change them if the recovery procedure changes.
 - Staff accounts only from the server CLI: `cd /home/vadim/fth-portal/server && node cli.js staff-add <email> <specialist|admin> "<name>"`.
 - Tests: backend `npm test` (in server/), browser end-to-end `PLAYWRIGHT_CORE=/var/www/aixo/node_modules/playwright-core node test/e2e-browser.mjs` (in server/, must print "all passed").
 

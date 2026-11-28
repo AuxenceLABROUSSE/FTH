@@ -59,7 +59,8 @@ for (const p of PAGES) {
     });
     n++; const ou = `${p} à ${w} x ${h}, menu ouvert`;
     if (!m.ouvert) fail(`${ou}: le menu ne s'ouvre pas`);
-    if (m.liens !== 10 || !m.appel) fail(`${ou}: ${m.liens} entrées (9 liens + le bouton d'appel attendus), bouton d'appel ${m.appel}`);
+    const attendu = w <= 380 ? 11 : 10;   // sous 381 px le lien « Кабінет » quitte la barre pour le menu
+    if (m.liens !== attendu || !m.appel) fail(`${ou}: ${m.liens} entrées (${attendu} attendues avec le bouton d'appel), bouton d'appel ${m.appel}`);
     if (m.ecart < 16) fail(`${ou}: écart entre les liens de ${m.ecart} px (16 au moins)`);
     if (m.inatteignables) fail(`${ou}: ${m.inatteignables} lien(s) inatteignable(s)`);
     if (!m.defile && Math.abs(m.haut - m.bas) > 2) fail(`${ou}: menu pas centré dans l'écran (${m.haut} px au-dessus, ${m.bas} px au-dessous)`);
