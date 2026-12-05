@@ -41,6 +41,7 @@
 - Series "IFRS transformation", stages 1-5: first stage (goal, diagnostics, transition dates), legal structure, financial statements, chart of accounts, contracts / assets / liabilities
 - IFRS 18: new financial statement presentation requirements from 2027
 - IFRS 15: revenue analysis and typical transformation adjustments
+- Automating IFRS 15: what a tool can compute from the trial balance (advances received, deferral of revenue billed in advance) and what needs professional judgement
 - How AI is changing the value of the accountant
 - When does a company need IFRS transformation
 - IFRS 16 leases for IT companies
