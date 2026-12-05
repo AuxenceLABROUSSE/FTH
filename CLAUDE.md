@@ -13,7 +13,7 @@ Static website for FTH Advisory: transformation of financial reporting from Ukra
 /var/www/fth/
   index.html          # Ukrainian homepage (lang="uk", main edition)
   en.html             # English homepage (/en)
-  blog.html, blog-ua.html, blog/*.html   # blog index + 44 articles (22 EN/UA pairs, UA slug ends in -ua)
+  blog.html, blog-ua.html, blog/*.html   # blog index + 46 articles (23 EN/UA pairs, UA slug ends in -ua)
                       # tags = 5 themes, same label on cards, article badge and RSS <category>: Standards/Стандарти, Transformation/Трансформація, Insights/Аналітика, Audit/Аудит, Case Study/Кейс
   privacy(-ua).html, terms(-ua).html, 404.html
   ifrs-kyiv(-ua).html # Kyiv page (local SEO, remote work across Ukraine + in-person meetings in Kyiv by prior arrangement, client wording 16/11/2026), linked from the homepage contact block; facts copied from the homepages only
