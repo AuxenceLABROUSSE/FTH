@@ -1,6 +1,6 @@
 # FTH: Financial Transformation Hub
 
-> Financial Transformation Hub (FTH) helps transform financial data and prepare IFRS-compliant reporting: financial reporting transformation from Ukrainian accounting standards (UAS) to IFRS.
+> Financial Transformation Hub (FTH) helps transform financial data and prepare financial statements under IFRS: financial reporting transformation from Ukrainian accounting standards (UAS) to IFRS.
 
 ## Services
 
